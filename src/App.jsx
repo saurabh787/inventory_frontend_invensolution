@@ -5,6 +5,8 @@ import UploadPage from './pages/UploadPage'
 import DataManagement from './pages/DataManagement'
 import UploadHistoryPage from './pages/UploadHistoryPage'
 import LoginPage from './pages/LoginPage'
+import DispatchListPage from './pages/dispatch/DispatchListPage'
+import DispatchDetailsPage from './pages/dispatch/DispatchDetailsPage'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import RequireAuth from './components/auth/RequireAuth'
 import PublicOnlyRoute from './components/auth/PublicOnlyRoute'
@@ -35,6 +37,8 @@ function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/data" element={<Navigate to="/data/fail-part-claims" replace />} />
               <Route path="/data/:dataType" element={<DataManagement />} />
+              <Route path="/dispatches" element={<DispatchListPage />} />
+              <Route path="/dispatches/:id" element={<DispatchDetailsPage />} />
 
               <Route element={<RequireAuth allowedRoles={[ROLES.SUPER_ADMIN]} />}>
                 <Route path="/upload" element={<UploadPage />} />

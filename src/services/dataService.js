@@ -63,3 +63,45 @@ export async function getTableFilterOptions(dataKey) {
   const response = await api.get(endpoint)
   return response.data
 }
+
+export async function createDispatch(itemIds) {
+  const response = await api.post('/dispatch', { itemIds })
+  return response.data
+}
+
+export async function getDispatches({ page = 0, size = 20, search = '', status = '' } = {}) {
+  const params = new URLSearchParams()
+  params.set('page', String(page))
+  params.set('size', String(size))
+  params.set('sort', 'createdAt,desc')
+
+  if (search.trim()) {
+    params.set('search', search.trim())
+  }
+
+  if (status.trim()) {
+    params.set('status', status.trim())
+  }
+
+  const response = await api.get(`/dispatch?${params.toString()}`)
+  return response.data
+}
+
+export async function getDispatchDetails(id) {
+  const response = await api.get(`/dispatch/${id}`)
+  return response.data
+}
+
+export function publicFileUrl(path) {
+  if (!path) {
+    return ''
+  }
+
+  if (/^https?:\/\//i.test(path)) {
+    return path
+  }
+
+  const apiBaseUrl = api.defaults.baseURL || ''
+  const publicBaseUrl = apiBaseUrl.replace(/\/api\/?$/, '')
+  return `${publicBaseUrl}${path.startsWith('/') ? path : `/${path}`}`
+}

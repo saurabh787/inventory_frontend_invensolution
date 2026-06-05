@@ -11,6 +11,7 @@ export function useTableData(tableConfig) {
   const [filterOptions, setFilterOptions] = useState({})
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: tableConfig.defaultPageSize || 20 })
   const [sortModel, setSortModel] = useState(tableConfig.defaultSort || [])
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     // Reset state when the user switches table types so each data view keeps its own defaults.
@@ -82,7 +83,7 @@ export function useTableData(tableConfig) {
       active = false
       window.clearTimeout(timeoutId)
     }
-  }, [filters, paginationModel.page, paginationModel.pageSize, sortModel, tableConfig.apiKey])
+  }, [filters, paginationModel.page, paginationModel.pageSize, sortModel, tableConfig.apiKey, reloadKey])
 
   useEffect(() => {
     if (paginationModel.page !== 0) {
@@ -103,6 +104,7 @@ export function useTableData(tableConfig) {
       setPaginationModel,
       sortModel,
       setSortModel,
+      refresh: () => setReloadKey((current) => current + 1),
     }),
     [error, filterOptions, filters, loading, paginationModel, rowCount, rows, sortModel]
   )

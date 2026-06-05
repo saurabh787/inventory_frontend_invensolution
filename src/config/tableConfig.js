@@ -43,6 +43,7 @@ export const tableConfig = {
       { field: 'vehicleNumber', headerName: 'Vehicle Number', width: 150 },
       { field: 'chassisNumber', headerName: 'Chassis Number', width: 160 },
       { field: 'tag', headerName: 'Tag', width: 120 },
+      { field: 'dispatchStatus', headerName: 'Dispatch', width: 130 },
       dateCell('uploadedAt', 'Uploaded At', 180),
     ],
     filters: [

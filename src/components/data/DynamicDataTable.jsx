@@ -1,7 +1,22 @@
 import { Box, Alert } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
 
-function DynamicDataTable({ columns, rows, loading, error, rowCount, paginationModel, onPaginationModelChange, sortModel, onSortModelChange, emptyMessage }) {
+function DynamicDataTable({
+  columns,
+  rows,
+  loading,
+  error,
+  rowCount,
+  paginationModel,
+  onPaginationModelChange,
+  sortModel,
+  onSortModelChange,
+  emptyMessage,
+  checkboxSelection = false,
+  rowSelectionModel,
+  onRowSelectionModelChange,
+  isRowSelectable,
+}) {
   if (error) {
     return <Alert severity="error">{error}</Alert>
   }
@@ -21,6 +36,10 @@ function DynamicDataTable({ columns, rows, loading, error, rowCount, paginationM
         sortModel={sortModel}
         onSortModelChange={onSortModelChange}
         pageSizeOptions={[10, 20, 50]}
+        checkboxSelection={checkboxSelection}
+        rowSelectionModel={rowSelectionModel}
+        onRowSelectionModelChange={onRowSelectionModelChange}
+        isRowSelectable={isRowSelectable}
         disableRowSelectionOnClick
         disableColumnFilter
         disableColumnMenu
