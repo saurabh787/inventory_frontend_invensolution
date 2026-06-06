@@ -1,4 +1,5 @@
 import api from './api'
+import { NOTIFICATION_STATE_CHANGED_EVENT } from '../config/notificationConfig'
 
 const dataEndpoints = {
   failPartClaims: '/data/fail-part-claims',
@@ -66,6 +67,7 @@ export async function getTableFilterOptions(dataKey) {
 
 export async function createDispatch(itemIds) {
   const response = await api.post('/dispatch', { itemIds })
+  window.dispatchEvent(new Event(NOTIFICATION_STATE_CHANGED_EVENT))
   return response.data
 }
 
@@ -89,6 +91,60 @@ export async function getDispatches({ page = 0, size = 20, search = '', status =
 
 export async function getDispatchDetails(id) {
   const response = await api.get(`/dispatch/${id}`)
+  return response.data
+}
+
+export async function getAdminDispatches({
+  page = 0,
+  size = 20,
+  search = '',
+  city = '',
+  status = '',
+  startDate = '',
+  endDate = '',
+} = {}) {
+  const params = new URLSearchParams()
+  params.set('page', String(page))
+  params.set('size', String(size))
+  params.set('sort', 'createdAt,desc')
+
+  if (search.trim()) params.set('search', search.trim())
+  if (city.trim()) params.set('city', city.trim())
+  if (status.trim()) params.set('status', status.trim())
+  if (startDate) params.set('startDate', startDate)
+  if (endDate) params.set('endDate', endDate)
+
+  const response = await api.get(`/admin/dispatches?${params.toString()}`)
+  return response.data
+}
+
+export async function getAdminDispatchDetails(id) {
+  const response = await api.get(`/admin/dispatches/${id}`)
+  return response.data
+}
+
+export async function receiveDispatchItems(id, itemIds, remarks = '') {
+  const response = await api.patch(`/admin/dispatches/${id}/receive`, { itemIds, remarks })
+  window.dispatchEvent(new Event(NOTIFICATION_STATE_CHANGED_EVENT))
+  return response.data
+}
+
+export async function getNotifications({ page = 0, size = 10 } = {}) {
+  const params = new URLSearchParams()
+  params.set('page', String(page))
+  params.set('size', String(size))
+  const response = await api.get(`/notifications?${params.toString()}`)
+  return response.data
+}
+
+export async function getUnreadNotificationCount() {
+  const response = await api.get('/notifications/unread-count')
+  return response.data
+}
+
+export async function markNotificationRead(id) {
+  const response = await api.patch(`/notifications/${id}/read`)
+  window.dispatchEvent(new Event(NOTIFICATION_STATE_CHANGED_EVENT))
   return response.data
 }
 

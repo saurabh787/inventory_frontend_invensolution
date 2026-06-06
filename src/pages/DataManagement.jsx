@@ -23,7 +23,7 @@ function DataManagement() {
   const [dispatchResult, setDispatchResult] = useState(null)
   const hiddenFilterKeys = role === 'CITY_USER' ? ['cities'] : []
   const isAuthorizedType = accessibleDataTypes.includes(config.key)
-  const canDispatch = config.key === 'failPartClaims'
+  const canDispatch = role === 'CITY_USER' && config.key === 'failPartClaims'
 
   const selectedItemIds = useMemo(() => {
     if (Array.isArray(rowSelectionModel)) {

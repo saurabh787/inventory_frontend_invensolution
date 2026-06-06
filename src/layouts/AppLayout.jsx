@@ -2,6 +2,7 @@ import { AppBar, Box, Button, Chip, Container, Stack, Toolbar, Typography } from
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { NAV_ITEMS_BY_ROLE, ROLES } from '../config/authConfig'
 import { useAuth } from '../contexts/AuthContext'
+import NotificationBell from '../components/notifications/NotificationBell'
 
 function AppLayout() {
   const navigate = useNavigate()
@@ -64,6 +65,7 @@ function AppLayout() {
                 {item.label}
               </Button>
             ))}
+            <NotificationBell />
             <Chip label={role || ROLES.CITY_USER} variant="outlined" />
             <Button
               variant="outlined"
