@@ -1,3 +1,6 @@
+import React from 'react'
+import { Chip } from '@mui/material'
+
 const dateCell = (field, headerName, width = 140) => ({
   field,
   headerName,
@@ -43,16 +46,37 @@ export const tableConfig = {
       { field: 'vehicleNumber', headerName: 'Vehicle Number', width: 150 },
       { field: 'chassisNumber', headerName: 'Chassis Number', width: 160 },
       { field: 'tag', headerName: 'Tag', width: 120 },
+      {
+        field: 'validRecord',
+        headerName: 'Status',
+        width: 120,
+        renderCell: (params) => React.createElement(Chip, {
+          label: params.value ? 'Valid' : 'Invalid',
+          size: 'small',
+          color: params.value ? 'success' : 'error',
+          variant: 'outlined'
+        })
+      },
+      { field: 'validationErrors', headerName: 'Validation Errors', width: 220, renderCell: (params) => params.value || '—' },
       { field: 'dispatchStatus', headerName: 'Dispatch', width: 130 },
       dateCell('uploadedAt', 'Uploaded At', 180),
     ],
     filters: [
-      { key: 'search', type: 'search', label: 'Search', placeholder: 'JC number, vehicle number, or part number' },
       { key: 'cities', type: 'multiselect', label: 'Cities', optionsKey: 'cities', placeholder: 'All cities' },
       { key: 'claimTypes', type: 'multiselect', label: 'Claim Types', optionsKey: 'claimTypes', placeholder: 'All claim types' },
       { key: 'startDate', type: 'date', label: 'Start Date' },
       { key: 'endDate', type: 'date', label: 'End Date' },
       { key: 'tag', type: 'text', label: 'Tag', placeholder: 'Open, Closed, etc.' },
+      {
+        key: 'validRecord',
+        type: 'select',
+        label: 'Record Status',
+        options: [
+          { value: '', label: 'All' },
+          { value: 'true', label: 'Valid' },
+          { value: 'false', label: 'Invalid' },
+        ],
+      },
     ],
     defaultFilters: {
       search: '',
@@ -61,6 +85,7 @@ export const tableConfig = {
       startDate: '',
       endDate: '',
       tag: '',
+      validRecord: '',
     },
     optionsEndpointKey: 'failPartClaims',
     emptyMessage: 'No fail-part records found for the current filters.',
