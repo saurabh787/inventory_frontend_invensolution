@@ -10,6 +10,7 @@ import DispatchDetailsPage from './pages/dispatch/DispatchDetailsPage'
 import AdminDispatchListPage from './pages/admin/AdminDispatchListPage'
 import AdminDispatchDetailsPage from './pages/admin/AdminDispatchDetailsPage'
 import RemovedParts from './pages/RemovedParts'
+import StatusRequestsPage from './pages/admin/StatusRequestsPage'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import RequireAuth from './components/auth/RequireAuth'
 import PublicOnlyRoute from './components/auth/PublicOnlyRoute'
@@ -50,6 +51,7 @@ function App() {
                 <Route path="/upload" element={<UploadPage />} />
                 <Route path="/upload-history" element={<UploadHistoryPage />} />
                 <Route path="/removed-parts" element={<RemovedParts />} />
+                <Route path="/admin/status-requests" element={<StatusRequestsPage />} />
                 <Route path="/admin/dispatches" element={<AdminDispatchListPage />} />
                 <Route path="/admin/dispatches/:id" element={<AdminDispatchDetailsPage />} />
               </Route>

@@ -161,3 +161,33 @@ export function publicFileUrl(path) {
   const publicBaseUrl = apiBaseUrl.replace(/\/api\/?$/, '')
   return `${publicBaseUrl}${path.startsWith('/') ? path : `/${path}`}`
 }
+
+export async function updateItemStatus(id, status, remarks = '') {
+  const response = await api.put(`/fail-parts/${id}/status`, { status, remarks })
+  return response.data
+}
+
+export async function getItemHistory(id) {
+  const response = await api.get(`/fail-parts/${id}/history`)
+  return response.data
+}
+
+export async function grantEditWindow(id, days) {
+  const response = await api.post(`/fail-parts/${id}/edit-window`, { days })
+  return response.data
+}
+
+export async function getStatusHistory() {
+  const response = await api.get('/fail-parts/status-history')
+  return response.data
+}
+
+export async function getSystemSettings() {
+  const response = await api.get('/system-settings')
+  return response.data
+}
+
+export async function updateSystemSettings(defaultEditableDays) {
+  const response = await api.put('/system-settings', { defaultEditableDays })
+  return response.data
+}

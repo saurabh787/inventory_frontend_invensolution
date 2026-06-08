@@ -23,6 +23,7 @@ export const NAV_ITEMS_BY_ROLE = {
     { label: 'History', to: '/upload-history' },
     { label: 'Data', to: '/data/fail-part-claims' },
     { label: 'Removed Parts', to: '/removed-parts' },
+    { label: 'Status Requests', to: '/admin/status-requests' },
     { label: 'Incoming', to: '/admin/dispatches' },
   ],
   [ROLES.CITY_USER]: [

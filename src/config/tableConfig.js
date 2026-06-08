@@ -45,10 +45,12 @@ export const tableConfig = {
       { field: 'city', headerName: 'City', width: 140 },
       { field: 'vehicleNumber', headerName: 'Vehicle Number', width: 150 },
       { field: 'chassisNumber', headerName: 'Chassis Number', width: 160 },
+      { field: 'status', headerName: 'Status', width: 150 },
+      { field: 'editableUntil', headerName: 'Edit Allowed Until', width: 220 },
       { field: 'tag', headerName: 'Tag', width: 120 },
       {
         field: 'validRecord',
-        headerName: 'Status',
+        headerName: 'Validity',
         width: 120,
         renderCell: (params) => React.createElement(Chip, {
           label: params.value ? 'Valid' : 'Invalid',

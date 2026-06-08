@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, Typography, Select, MenuItem, TextField } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom'
 import SectionCard from '../components/SectionCard'
 import DataTypeButtons from '../components/data/DataTypeButtons'
@@ -8,7 +8,7 @@ import DynamicDataTable from '../components/data/DynamicDataTable'
 import { getTableConfig, isSupportedDataType } from '../config/tableConfig'
 import { useAuth } from '../contexts/AuthContext'
 import { useTableData } from '../hooks/useTableData'
-import { createDispatch, publicFileUrl } from '../services/dataService'
+import { createDispatch, publicFileUrl, updateItemStatus } from '../services/dataService'
 import SearchBar from '../components/data/SearchBar'
 import FailPartRefineSection from '../components/filters/FailPartRefineSection'
 
@@ -23,6 +23,10 @@ function DataManagement() {
   const [dispatching, setDispatching] = useState(false)
   const [dispatchError, setDispatchError] = useState('')
   const [dispatchResult, setDispatchResult] = useState(null)
+  const [statusChangeDialog, setStatusChangeDialog] = useState(null)
+  const [remarks, setRemarks] = useState('')
+  const [statusError, setStatusError] = useState('')
+  const [updatingStatus, setUpdatingStatus] = useState(false)
   const hiddenFilterKeys = role === 'CITY_USER' ? ['cities'] : []
   const isAuthorizedType = accessibleDataTypes.includes(config.key)
   const canDispatch = role === 'CITY_USER' && config.key === 'failPartClaims'
@@ -66,6 +70,114 @@ function DataManagement() {
       setDispatching(false)
     }
   }
+
+  const handleStatusChangeConfirm = async () => {
+    if (!statusChangeDialog) return
+    const { row, targetStatus } = statusChangeDialog
+    setUpdatingStatus(true)
+    setStatusError('')
+
+    try {
+      await updateItemStatus(row.id, targetStatus, remarks)
+      setStatusChangeDialog(null)
+      tableState.refresh()
+    } catch (error) {
+      setStatusError(error.response?.data?.message || error.message || 'Failed to update status.')
+    } finally {
+      setUpdatingStatus(false)
+    }
+  }
+
+  const customizedColumns = useMemo(() => {
+    if (config.key !== 'failPartClaims') return config.columns
+
+    return config.columns.map((col) => {
+      if (col.field === 'status') {
+        return {
+          ...col,
+          renderCell: (params) => {
+            const currentStatus = params.value || 'GENUINE'
+            const isBogus = currentStatus === 'BOGUS'
+            const editableUntil = params.row.editableUntil
+            
+            let isDisabled = false
+            if (role !== 'SUPER_ADMIN') {
+              if (isBogus) {
+                const isExpired = !editableUntil || new Date(editableUntil) < new Date()
+                if (isExpired) {
+                  isDisabled = true
+                }
+              }
+            }
+
+            return (
+              <Select
+                value={currentStatus}
+                size="small"
+                disabled={isDisabled}
+                fullWidth
+                onChange={(e) => {
+                  const targetStatus = e.target.value
+                  if (targetStatus !== currentStatus) {
+                    setStatusChangeDialog({ row: params.row, targetStatus })
+                    setRemarks('')
+                    setStatusError('')
+                  }
+                }}
+                sx={{
+                  width: '100%',
+                  '&.Mui-disabled': {
+                    WebkitTextFillColor: 'rgba(0, 0, 0, 0.6)',
+                  }
+                }}
+              >
+                <MenuItem value="GENUINE">GENUINE</MenuItem>
+                <MenuItem value="BOGUS">BOGUS</MenuItem>
+              </Select>
+            )
+          }
+        }
+      }
+
+      if (col.field === 'editableUntil') {
+        return {
+          ...col,
+          renderCell: (params) => {
+            const status = params.row.status || 'GENUINE'
+            if (status !== 'BOGUS') {
+              return <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>—</Typography>
+            }
+
+            const val = params.value
+            if (!val) {
+              return <Chip label="LOCKED" size="small" color="error" variant="filled" sx={{ mt: 1 }} />
+            }
+
+            const isExpired = new Date(val) < new Date()
+            if (isExpired) {
+              return <Chip label="LOCKED" size="small" color="error" variant="filled" sx={{ mt: 1 }} />
+            }
+
+            const formattedDate = new Intl.DateTimeFormat('en-GB', {
+              dateStyle: 'medium',
+            }).format(new Date(val))
+
+            return (
+              <Chip
+                label={`Editable until: ${formattedDate}`}
+                size="small"
+                color="success"
+                variant="outlined"
+                sx={{ mt: 1 }}
+              />
+            )
+          }
+        }
+      }
+
+      return col
+    })
+  }, [config.columns, config.key, role, tableState])
 
   return (
     <Stack spacing={3}>
@@ -156,7 +268,7 @@ function DataManagement() {
           )}
         </Stack>
         <DynamicDataTable
-          columns={config.columns}
+          columns={customizedColumns}
           rows={tableState.rows}
           loading={tableState.loading}
           error={tableState.error}
@@ -192,6 +304,37 @@ function DataManagement() {
           <Button onClick={() => setConfirmOpen(false)} disabled={dispatching}>Cancel</Button>
           <Button onClick={handleDispatch} variant="contained" disabled={dispatching || selectedItemIds.length === 0}>
             Dispatch
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={Boolean(statusChangeDialog)} onClose={() => setStatusChangeDialog(null)}>
+        <DialogTitle>Confirm Status Change</DialogTitle>
+        <DialogContent>
+          <DialogContentText sx={{ mb: 2 }}>
+            Are you sure you want to change the status of part <strong>{statusChangeDialog?.row?.partNumber}</strong> (JC: {statusChangeDialog?.row?.jobCardNumber}) to <strong>{statusChangeDialog?.targetStatus}</strong>?
+          </DialogContentText>
+          <TextField
+            autoFocus
+            margin="dense"
+            label="Remarks / Reason for Status Change"
+            type="text"
+            fullWidth
+            variant="outlined"
+            value={remarks}
+            onChange={(e) => setRemarks(e.target.value)}
+            disabled={updatingStatus}
+          />
+          {statusError && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {statusError}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setStatusChangeDialog(null)} disabled={updatingStatus}>Cancel</Button>
+          <Button onClick={handleStatusChangeConfirm} variant="contained" disabled={updatingStatus} color="primary">
+            Confirm
           </Button>
         </DialogActions>
       </Dialog>
