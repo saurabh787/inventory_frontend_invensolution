@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Alert, Box, Button, Chip, LinearProgress, Stack, TextField, Typography } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
+import DynamicDataTable from '../../components/data/DynamicDataTable'
 import { useNavigate, useParams } from 'react-router-dom'
 import SectionCard from '../../components/SectionCard'
 import { getAdminDispatchDetails, receiveDispatchItems } from '../../services/dataService'
@@ -171,21 +171,17 @@ function AdminDispatchDetailsPage() {
         </Stack>
         {receiveError ? <Alert severity="error" sx={{ mb: 2 }}>{receiveError}</Alert> : null}
         {receiveMessage ? <Alert severity="success" sx={{ mb: 2 }}>{receiveMessage}</Alert> : null}
-        <DataGrid
+        <DynamicDataTable
           autoHeight
           rows={dispatch?.items || []}
           columns={columns}
           loading={loading || receiving}
           checkboxSelection
-          rowSelectionModel={rowSelectionModel}
-          onRowSelectionModelChange={setRowSelectionModel}
-          isRowSelectable={(params) => receivableItemStatuses.has(params.row.status)}
-          pageSizeOptions={[10, 20, 50]}
-          initialState={{ pagination: { paginationModel: { page: 0, pageSize: 20 } } }}
-          disableRowSelectionOnClick
-          disableColumnFilter
-          disableColumnMenu
-          localeText={{ noRowsLabel: 'No items found for this dispatch.' }}
+          rowSelectionModel={selectedItemIds}
+          onRowSelectionModelChange={(newModel) => setRowSelectionModel({ type: 'include', ids: new Set(newModel) })}
+          isRowSelectable={(row) => receivableItemStatuses.has(row.status)}
+          paginationModel={{ page: 0, pageSize: 20 }}
+          emptyMessage="No items found for this dispatch."
         />
       </SectionCard>
     </Stack>

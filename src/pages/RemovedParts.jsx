@@ -21,7 +21,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
+import DynamicDataTable from '../components/data/DynamicDataTable'
 import SectionCard from '../components/SectionCard'
 import SearchBar from '../components/data/SearchBar'
 import {
@@ -185,8 +185,8 @@ function RemovedParts() {
     } catch (deleteError) {
       setError(
         deleteError.response?.data?.message ||
-          deleteError.message ||
-          'Unable to delete removed part.'
+        deleteError.message ||
+        'Unable to delete removed part.'
       )
       setDeleteConfirmOpen(false)
     } finally {
@@ -224,8 +224,8 @@ function RemovedParts() {
     } catch (error) {
       setUploadError(
         error.response?.data?.message ||
-          error.message ||
-          'Upload failed. Check backend server and file format.'
+        error.message ||
+        'Upload failed. Check backend server and file format.'
       )
     } finally {
       setUploading(false)
@@ -350,29 +350,15 @@ function RemovedParts() {
           </Alert>
         ) : null}
         <Box sx={{ minHeight: 520 }}>
-          <DataGrid
+          <DynamicDataTable
             autoHeight
             rows={rows}
             columns={columns}
             loading={loading}
             rowCount={rowCount}
-            paginationMode="server"
             paginationModel={paginationModel}
             onPaginationModelChange={setPaginationModel}
-            pageSizeOptions={[10, 20, 50]}
-            disableRowSelectionOnClick
-            disableColumnFilter
-            disableColumnMenu
-            localeText={{ noRowsLabel: 'No removed parts found.' }}
-            sx={{
-              border: '1px solid rgba(31, 41, 55, 0.08)',
-              '& .MuiDataGrid-columnHeaders': {
-                backgroundColor: 'rgba(15, 118, 110, 0.06)',
-                position: 'sticky',
-                top: 0,
-                zIndex: 1,
-              },
-            }}
+            emptyMessage="No removed parts found."
           />
         </Box>
       </SectionCard>
@@ -422,7 +408,7 @@ function RemovedParts() {
             <DialogContentText>
               Select an Excel spreadsheet containing removed part numbers. Only one column is required (with header like: <strong>Part Number</strong>, <strong>Part No</strong>, <strong>Part_No</strong>, or <strong>Part#</strong>). Optional <strong>Reason</strong> column will be imported if present.
             </DialogContentText>
-            
+
             <Stack direction="row" spacing={1.5}>
               <Button component="label" variant="outlined" disabled={uploading}>
                 Select File

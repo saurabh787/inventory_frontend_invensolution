@@ -12,24 +12,35 @@ export const DEFAULT_ROUTE_BY_ROLE = {
 }
 
 export const ACCESSIBLE_DATA_TYPES_BY_ROLE = {
-  [ROLES.SUPER_ADMIN]: ['failPartClaims', 'jobCardData', 'serviceId', 'warehouseStock'],
+  [ROLES.SUPER_ADMIN]: ['failPartClaims', 'jobCardData', 'serviceId', 'warehouseStock', 'totalStock'],
   [ROLES.CITY_USER]: ['failPartClaims'],
 }
 
 export const NAV_ITEMS_BY_ROLE = {
   [ROLES.SUPER_ADMIN]: [
     { label: 'Dashboard', to: '/dashboard' },
+    { label: 'Total Stock', to: '/data/total-stock' },
+    { label: 'Warehouse', to: '/data/warehouse-stock' },
+    { label: 'Fail Parts', to: '/data/fail-part-claims' },
+    { 
+      label: 'Dispatch', 
+      icon: '🚚',
+      children: [
+        { label: 'View Dispatches', to: '/dispatches', icon: '🚚' },
+        { label: 'Dispatch to Indore', to: '/admin/dispatches', icon: '🏢' }
+      ]
+    },
     { label: 'Upload', to: '/upload' },
+    { label: 'Users', to: '/admin/users' },
     { label: 'History', to: '/upload-history' },
-    { label: 'Data', to: '/data/fail-part-claims' },
     { label: 'Removed Parts', to: '/removed-parts' },
     { label: 'Status Requests', to: '/admin/status-requests' },
-    { label: 'Incoming', to: '/admin/dispatches' },
   ],
   [ROLES.CITY_USER]: [
     { label: 'Dashboard', to: '/dashboard' },
-    { label: 'Data', to: '/data/fail-part-claims' },
-    { label: 'Dispatches', to: '/dispatches' },
+    { label: 'Fail Parts', to: '/data/fail-part-claims' },
+    { label: 'Dispatch', to: '/dispatches' },
+    { label: 'Receive', to: '/receive' },
   ],
 }
 

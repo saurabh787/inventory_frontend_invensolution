@@ -124,7 +124,7 @@ function UploadPage() {
   }
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={3} sx={{ overflowY: 'auto', flex: 1, pr: 1 }}>
       <SectionCard
         eyebrow="Phase 2 Uploads"
         title="Multi-import Excel flow for operational data"

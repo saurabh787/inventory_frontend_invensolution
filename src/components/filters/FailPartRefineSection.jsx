@@ -15,7 +15,7 @@ function FailPartRefineSection({ filters, filterOptions, onChange, hiddenFilterK
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       {/* Cities Option (Inline Checkboxes) */}
       {!hiddenFilterKeys.includes('cities') && (
         <Box>
@@ -56,12 +56,12 @@ function FailPartRefineSection({ filters, filterOptions, onChange, hiddenFilterK
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' },
-          gap: 2.5,
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(6, minmax(0, 1fr))' },
+          gap: 1.5,
           alignItems: 'start',
         }}
       >
-        <Box>
+        <Box sx={{ gridColumn: { lg: 'span 2' } }}>
           <MultiSelectFilter
             label="Claim Types"
             options={claimOptions}
@@ -82,8 +82,7 @@ function FailPartRefineSection({ filters, filterOptions, onChange, hiddenFilterK
           InputLabelProps={{ shrink: true }}
           sx={{
             '& .MuiOutlinedInput-root': {
-              minHeight: 52,
-              borderRadius: 3,
+              borderRadius: 2,
               backgroundColor: 'rgba(255, 255, 255, 0.82)',
             },
           }}
@@ -104,8 +103,7 @@ function FailPartRefineSection({ filters, filterOptions, onChange, hiddenFilterK
           fullWidth
           sx={{
             '& .MuiOutlinedInput-root': {
-              minHeight: 52,
-              borderRadius: 3,
+              borderRadius: 2,
               backgroundColor: 'rgba(255, 255, 255, 0.82)',
             },
           }}
@@ -122,26 +120,24 @@ function FailPartRefineSection({ filters, filterOptions, onChange, hiddenFilterK
           fullWidth
           sx={{
             '& .MuiOutlinedInput-root': {
-              minHeight: 52,
-              borderRadius: 3,
+              borderRadius: 2,
               backgroundColor: 'rgba(255, 255, 255, 0.82)',
             },
           }}
         />
 
         <TextField
-          label="Tag"
-          placeholder="Open, Closed, etc."
-          value={filters.tag || ''}
-          onChange={(e) => onChange('tag', e.target.value)}
+          label="Search"
+          placeholder="Search JC / Part No"
+          value={filters.search || ''}
+          onChange={(e) => onChange('search', e.target.value)}
           variant="outlined"
           size="small"
           fullWidth
           sx={{
-            gridColumn: { xs: 'auto', md: 'span 2', lg: 'span 1' },
+            gridColumn: { lg: 'span 2' },
             '& .MuiOutlinedInput-root': {
-              minHeight: 52,
-              borderRadius: 3,
+              borderRadius: 2,
               backgroundColor: 'rgba(255, 255, 255, 0.82)',
             },
           }}

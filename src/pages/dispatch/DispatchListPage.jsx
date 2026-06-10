@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Alert, Box, Button, Chip, MenuItem, Stack, TextField } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
+import DynamicDataTable from '../../components/data/DynamicDataTable'
 import { useNavigate } from 'react-router-dom'
 import SectionCard from '../../components/SectionCard'
 import { getDispatches, publicFileUrl } from '../../services/dataService'
@@ -122,7 +122,7 @@ function DispatchListPage() {
   ], [navigate])
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={3} sx={{ overflowY: 'auto', flex: 1, pr: 1 }}>
       <SectionCard
         eyebrow="Dispatches"
         title="Dispatch history and tracking"
@@ -159,20 +159,15 @@ function DispatchListPage() {
       <SectionCard eyebrow="Results" title="Dispatch records" action={<Chip label={`${rowCount.toLocaleString()} records`} size="small" variant="outlined" />}>
         {error ? <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert> : null}
         <Box sx={{ minHeight: 520 }}>
-          <DataGrid
+          <DynamicDataTable
             autoHeight
             rows={rows}
             columns={columns}
             loading={loading}
             rowCount={rowCount}
-            paginationMode="server"
             paginationModel={paginationModel}
             onPaginationModelChange={setPaginationModel}
-            pageSizeOptions={[10, 20, 50]}
-            disableRowSelectionOnClick
-            disableColumnFilter
-            disableColumnMenu
-            localeText={{ noRowsLabel: 'No dispatch records found.' }}
+            emptyMessage="No dispatch records found."
           />
         </Box>
       </SectionCard>

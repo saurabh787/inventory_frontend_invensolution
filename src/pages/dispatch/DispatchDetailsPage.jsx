@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Alert, Box, Button, Chip, LinearProgress, Stack, Typography } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
+import DynamicDataTable from '../../components/data/DynamicDataTable'
 import { useNavigate, useParams } from 'react-router-dom'
 import SectionCard from '../../components/SectionCard'
 import { getDispatchDetails, publicFileUrl } from '../../services/dataService'
@@ -145,17 +145,13 @@ function DispatchDetailsPage() {
       </SectionCard>
 
       <SectionCard eyebrow="Items" title="Item-level tracking">
-        <DataGrid
+        <DynamicDataTable
           autoHeight
           rows={dispatch?.items || []}
           columns={columns}
           loading={loading}
-          pageSizeOptions={[10, 20, 50]}
-          initialState={{ pagination: { paginationModel: { page: 0, pageSize: 20 } } }}
-          disableRowSelectionOnClick
-          disableColumnFilter
-          disableColumnMenu
-          localeText={{ noRowsLabel: 'No items found for this dispatch.' }}
+          paginationModel={{ page: 0, pageSize: 20 }}
+          emptyMessage="No items found for this dispatch."
         />
       </SectionCard>
     </Stack>

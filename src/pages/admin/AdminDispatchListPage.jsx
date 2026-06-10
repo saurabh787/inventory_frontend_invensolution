@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Alert, Box, Button, Chip, MenuItem, Stack, TextField } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
+import DynamicDataTable from '../../components/data/DynamicDataTable'
 import { useNavigate } from 'react-router-dom'
 import SectionCard from '../../components/SectionCard'
 import { getAdminDispatches } from '../../services/dataService'
@@ -121,20 +121,15 @@ function AdminDispatchListPage() {
       <SectionCard eyebrow="Results" title="Dispatches waiting for review" action={<Chip label={`${rowCount.toLocaleString()} records`} size="small" variant="outlined" />}>
         {error ? <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert> : null}
         <Box sx={{ minHeight: 520 }}>
-          <DataGrid
+          <DynamicDataTable
             autoHeight
             rows={rows}
             columns={columns}
             loading={loading}
             rowCount={rowCount}
-            paginationMode="server"
             paginationModel={paginationModel}
             onPaginationModelChange={setPaginationModel}
-            pageSizeOptions={[10, 20, 50]}
-            disableRowSelectionOnClick
-            disableColumnFilter
-            disableColumnMenu
-            localeText={{ noRowsLabel: 'No incoming dispatches found.' }}
+            emptyMessage="No incoming dispatches found."
           />
         </Box>
       </SectionCard>

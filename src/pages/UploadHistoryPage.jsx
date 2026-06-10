@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Alert, Box, Button, Chip, CircularProgress, Stack, Typography } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
+import DynamicDataTable from '../components/data/DynamicDataTable'
 import SectionCard from '../components/SectionCard'
 import { getUploadBatches } from '../services/api'
 
@@ -90,7 +90,7 @@ function UploadHistoryPage() {
   )
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={3} sx={{ overflowY: 'auto', flex: 1, pr: 1 }}>
       <SectionCard
         eyebrow="Upload History"
         title="Review recent Excel uploads"
@@ -109,23 +109,13 @@ function UploadHistoryPage() {
             <CircularProgress />
           </Box>
         ) : (
-          <DataGrid
+          <DynamicDataTable
             autoHeight
             rows={rows}
             columns={columns}
-            pageSizeOptions={[5, 10, 25]}
-            initialState={{
-              pagination: { paginationModel: { pageSize: 5, page: 0 } },
-              sorting: { sortModel: [{ field: 'uploadedAt', sort: 'desc' }] },
-            }}
-            disableRowSelectionOnClick
-            hideFooterSelectedRowCount
-            sx={{
-              border: '1px solid rgba(31, 41, 55, 0.08)',
-              '& .MuiDataGrid-columnHeaders': {
-                backgroundColor: 'rgba(15, 118, 110, 0.06)',
-              },
-            }}
+            loading={isLoading}
+            paginationModel={{ pageSize: 5, page: 0 }}
+            emptyMessage="No upload history found."
           />
         )}
 

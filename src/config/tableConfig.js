@@ -191,15 +191,108 @@ export const tableConfig = {
     optionsEndpointKey: 'warehouseStock',
     emptyMessage: 'No warehouse stock rows found for the current filters.',
   },
+  totalStock: {
+    key: 'totalStock',
+    label: 'Total Stock (Master)',
+    route: '/data/total-stock',
+    apiKey: 'totalStock',
+    defaultSort: [{ field: 'id', sort: 'desc' }],
+    defaultPageSize: 20,
+    columns: [
+      { field: 'id', headerName: 'ID', width: 90 },
+      { field: 'partNumber', headerName: 'Part Number', width: 140 },
+      { field: 'sourceType', headerName: 'Source', width: 130 },
+      numberCell('quantity', 'Qty', 90),
+      { field: 'serialNumber', headerName: 'Serial Number', width: 180 },
+      dateCell('serialNumberDate', 'Serial Date', 160),
+      {
+        field: 'claimType',
+        headerName: 'Claim Type',
+        width: 130,
+        renderCell: (params) => params.row.failPart?.claimType || '—'
+      },
+      {
+        field: 'amount',
+        headerName: 'Amount',
+        width: 120,
+        align: 'right',
+        headerAlign: 'right',
+        renderCell: (params) => {
+          const val = params.row.failPart?.amount;
+          return val == null ? '—' : Number(val).toLocaleString();
+        }
+      },
+      {
+        field: 'city',
+        headerName: 'City',
+        width: 140,
+        renderCell: (params) => params.row.failPart?.city || '—'
+      },
+      {
+        field: 'vehicleNumber',
+        headerName: 'Vehicle',
+        width: 140,
+        renderCell: (params) => params.row.failPart?.vehicleNumber || '—'
+      },
+      {
+        field: 'chassisNumber',
+        headerName: 'Chassis',
+        width: 160,
+        renderCell: (params) => params.row.failPart?.chassisNumber || '—'
+      },
+      {
+        field: 'jobCardNumber',
+        headerName: 'JC Number',
+        width: 140,
+        renderCell: (params) => params.row.failPart?.jobCardNumber || '—'
+      },
+      {
+        field: 'claimStatus',
+        headerName: 'Claim Status',
+        width: 140,
+        renderCell: (params) => params.row.failPart?.status || '—'
+      },
+      { field: 'status', headerName: 'Stock Status', width: 140 },
+      { field: 'dispatchStatus', headerName: 'Dispatch Status', width: 150 },
+      dateCell('dispatchDate', 'Dispatch Date', 160),
+      { field: 'dispatchPacking', headerName: 'Dispatch Packing', width: 160 },
+      { field: 'dispatchSlipNo', headerName: 'Dispatch Slip No', width: 160 },
+      { field: 'dispatchLrNumber', headerName: 'Dispatch LR Number', width: 160 },
+      numberCell('dispatchTotalQty', 'Dispatch Total Qty', 160),
+      numberCell('dispatchTotalWeight', 'Dispatch Total Weight', 160),
+      dateCell('dispatchLrDate', 'Dispatch LR Date', 160),
+    ],
+    filters: [
+      { key: 'search', type: 'search', label: 'Search', placeholder: 'Part number or serial' },
+      {
+        key: 'status',
+        type: 'select',
+        label: 'Status',
+        options: [
+          { value: '', label: 'All' },
+          { value: 'AVAILABLE', label: 'Available' },
+          { value: 'REMOVED_FROM_SERVICE', label: 'Removed From Service' },
+          { value: 'DISPATCHED', label: 'Dispatched' },
+        ],
+      },
+    ],
+    defaultFilters: {
+      search: '',
+      status: '',
+    },
+    optionsEndpointKey: 'totalStock',
+    emptyMessage: 'No total stock items found for the current filters.',
+  },
 }
 
-export const tableOrder = ['failPartClaims', 'jobCardData', 'serviceId', 'warehouseStock']
+export const tableOrder = ['totalStock', 'failPartClaims', 'jobCardData', 'serviceId', 'warehouseStock']
 
 const routeParamToTableKey = {
   'fail-part-claims': 'failPartClaims',
   'job-card-data': 'jobCardData',
   'service-id': 'serviceId',
   'warehouse-stock': 'warehouseStock',
+  'total-stock': 'totalStock',
 }
 
 export function isSupportedDataType(dataType) {

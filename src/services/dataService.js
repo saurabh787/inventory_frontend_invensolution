@@ -6,6 +6,7 @@ const dataEndpoints = {
   jobCardData: '/data/job-card-data',
   serviceId: '/data/service-id',
   warehouseStock: '/data/warehouse-stock',
+  totalStock: '/total-stock',
 }
 
 const filterEndpoints = {
@@ -13,6 +14,7 @@ const filterEndpoints = {
   jobCardData: '/data/job-card-data/filters',
   serviceId: '/data/service-id/filters',
   warehouseStock: '/data/warehouse-stock/filters',
+  totalStock: null, // No specific filter options endpoint needed currently
 }
 
 function appendValue(params, key, value) {
@@ -57,6 +59,9 @@ export async function getTableRows(dataKey, query) {
 
 export async function getTableFilterOptions(dataKey) {
   const endpoint = filterEndpoints[dataKey]
+  if (endpoint === null) {
+    return {} // No options
+  }
   if (!endpoint) {
     throw new Error(`Unknown filter source: ${dataKey}`)
   }
@@ -189,5 +194,40 @@ export async function getSystemSettings() {
 
 export async function updateSystemSettings(defaultEditableDays) {
   const response = await api.put('/system-settings', { defaultEditableDays })
+  return response.data
+}
+
+export async function assignTotalStockSerial(id, serialNumber) {
+  const params = new URLSearchParams()
+  params.set('serialNumber', serialNumber)
+  const response = await api.put(`/total-stock/${id}/serial?${params.toString()}`)
+  return response.data
+}
+
+export async function assignTotalStockSerialDate(id, serialNumberDate) {
+  const params = new URLSearchParams()
+  params.set('serialNumberDate', serialNumberDate)
+  const response = await api.put(`/total-stock/${id}/serial-date?${params.toString()}`)
+  return response.data
+}
+
+export async function addWarehouseStock(data) {
+  const response = await api.post('/data/warehouse-stock', data)
+  return response.data
+}
+
+export async function bulkAssignTotalStockSerials(partNumber, serialNumbers) {
+  const response = await api.post('/total-stock/bulk-serial', { partNumber, serialNumbers })
+  return response.data
+}
+
+export async function syncTotalStock() {
+  const response = await api.post('/total-stock/sync-all')
+  return response.data
+}
+
+export async function createStockDispatch(dispatchData) {
+  const response = await api.post('/stock/dispatch', dispatchData)
+  window.dispatchEvent(new Event(NOTIFICATION_STATE_CHANGED_EVENT))
   return response.data
 }

@@ -1,6 +1,8 @@
-import { Alert, Box, Chip, LinearProgress, Stack, Typography } from '@mui/material'
+import { Alert, Box, Chip, LinearProgress, Stack, Typography, Button } from '@mui/material'
+import { useState } from 'react'
 import SectionCard from '../components/SectionCard'
 import useApiStatus from '../hooks/useApiStatus'
+import ExportDataModal from '../components/modals/ExportDataModal'
 
 const milestones = [
   'Spring Boot backend scaffolded',
@@ -11,6 +13,7 @@ const milestones = [
 
 function Dashboard() {
   const { loading, message, error } = useApiStatus()
+  const [exportModalOpen, setExportModalOpen] = useState(false)
 
   return (
     <Stack spacing={3}>
@@ -66,6 +69,16 @@ function Dashboard() {
       </Box>
 
       <SectionCard
+        eyebrow="Data Management"
+        title="Export Inventory Data"
+        description="Download your data to Excel for reporting and backups."
+      >
+        <Button variant="contained" color="primary" onClick={() => setExportModalOpen(true)}>
+          Export Data
+        </Button>
+      </SectionCard>
+
+      <SectionCard
         eyebrow="Foundation Checklist"
         title="Current milestones"
         description="These are the pieces now present in the codebase."
@@ -78,6 +91,8 @@ function Dashboard() {
           ))}
         </Stack>
       </SectionCard>
+      
+      <ExportDataModal open={exportModalOpen} onClose={() => setExportModalOpen(false)} />
     </Stack>
   )
 }

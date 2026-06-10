@@ -8,9 +8,11 @@ import DynamicDataTable from '../components/data/DynamicDataTable'
 import { getTableConfig, isSupportedDataType } from '../config/tableConfig'
 import { useAuth } from '../contexts/AuthContext'
 import { useTableData } from '../hooks/useTableData'
-import { createDispatch, publicFileUrl, updateItemStatus } from '../services/dataService'
+import { createDispatch, publicFileUrl, updateItemStatus, assignTotalStockSerial } from '../services/dataService'
 import SearchBar from '../components/data/SearchBar'
 import FailPartRefineSection from '../components/filters/FailPartRefineSection'
+import BulkAssignDialog from '../components/data/BulkAssignDialog'
+import WarehouseStockAddModal from '../components/data/WarehouseStockAddModal'
 
 function DataManagement() {
   const { dataType } = useParams()
@@ -27,6 +29,12 @@ function DataManagement() {
   const [remarks, setRemarks] = useState('')
   const [statusError, setStatusError] = useState('')
   const [updatingStatus, setUpdatingStatus] = useState(false)
+  const [bulkAssignOpen, setBulkAssignOpen] = useState(false)
+  const [bulkAssignResult, setBulkAssignResult] = useState('')
+  const [warehouseStockAddOpen, setWarehouseStockAddOpen] = useState(false)
+  const [warehouseStockAddResult, setWarehouseStockAddResult] = useState('')
+  const [tempSerials, setTempSerials] = useState({})
+  const [assigningId, setAssigningId] = useState(null)
   const hiddenFilterKeys = role === 'CITY_USER' ? ['cities'] : []
   const isAuthorizedType = accessibleDataTypes.includes(config.key)
   const canDispatch = role === 'CITY_USER' && config.key === 'failPartClaims'
@@ -89,6 +97,54 @@ function DataManagement() {
   }
 
   const customizedColumns = useMemo(() => {
+    if (config.key === 'totalStock') {
+      return config.columns.map((col) => {
+        if (col.field === 'serialNumber') {
+          return {
+            ...col,
+            renderCell: (params) => {
+              if (params.value) {
+                return params.value
+              }
+              const isAssigning = assigningId === params.row.id
+              const tempVal = tempSerials[params.row.id] || ''
+              return (
+                <Stack direction="row" spacing={1} sx={{ width: '100%', alignItems: 'center' }}>
+                  <TextField
+                    size="small"
+                    variant="outlined"
+                    placeholder="Enter serial"
+                    value={tempVal}
+                    disabled={isAssigning}
+                    onChange={(e) => setTempSerials({ ...tempSerials, [params.row.id]: e.target.value })}
+                  />
+                  <Button
+                    size="small"
+                    variant="contained"
+                    disabled={!tempVal.trim() || isAssigning}
+                    onClick={async () => {
+                      setAssigningId(params.row.id)
+                      try {
+                        await assignTotalStockSerial(params.row.id, tempVal.trim())
+                        tableState.refresh()
+                      } catch (err) {
+                        alert(err.response?.data?.message || err.message)
+                      } finally {
+                        setAssigningId(null)
+                      }
+                    }}
+                  >
+                    Save
+                  </Button>
+                </Stack>
+              )
+            }
+          }
+        }
+        return col
+      })
+    }
+
     if (config.key !== 'failPartClaims') return config.columns
 
     return config.columns.map((col) => {
@@ -257,11 +313,49 @@ function DataManagement() {
             </Stack>
           )}
 
-          {config.key === 'failPartClaims' && (
+          {config.key === 'totalStock' && (
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ xs: 'stretch', sm: 'center' }}>
+              <Button
+                variant="contained"
+                onClick={() => {
+                  setBulkAssignResult('')
+                  setBulkAssignOpen(true)
+                }}
+              >
+                Bulk Assign Serials
+              </Button>
+              {bulkAssignResult ? (
+                <Alert severity="success" sx={{ flex: 1 }} onClose={() => setBulkAssignResult('')}>
+                  {bulkAssignResult}
+                </Alert>
+              ) : null}
+            </Stack>
+          )}
+
+          {config.key === 'warehouseStock' && (
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ xs: 'stretch', sm: 'center' }}>
+              <Button
+                variant="contained"
+                onClick={() => {
+                  setWarehouseStockAddResult('')
+                  setWarehouseStockAddOpen(true)
+                }}
+              >
+                Add Manual Stock
+              </Button>
+              {warehouseStockAddResult ? (
+                <Alert severity="success" sx={{ flex: 1 }} onClose={() => setWarehouseStockAddResult('')}>
+                  {warehouseStockAddResult}
+                </Alert>
+              ) : null}
+            </Stack>
+          )}
+
+          {(config.key === 'failPartClaims' || config.key === 'totalStock' || config.key === 'warehouseStock') && (
             <Box sx={{ maxWidth: 600 }}>
               <SearchBar
                 value={tableState.filters.search || ''}
-                placeholder="Search by JC/Part No"
+                placeholder={config.key === 'totalStock' ? "Search by Part No or Serial" : "Search by JC/Part No"}
                 onChange={(value) => handleFilterChange('search', value)}
               />
             </Box>
@@ -338,6 +432,24 @@ function DataManagement() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <BulkAssignDialog
+        open={bulkAssignOpen}
+        onClose={() => setBulkAssignOpen(false)}
+        onSuccess={(msg) => {
+          setBulkAssignResult(msg)
+          tableState.refresh()
+        }}
+      />
+
+      <WarehouseStockAddModal
+        open={warehouseStockAddOpen}
+        onClose={() => setWarehouseStockAddOpen(false)}
+        onSuccess={() => {
+          setWarehouseStockAddResult('Warehouse stock added successfully!')
+          tableState.refresh()
+        }}
+      />
     </Stack>
   )
 }
