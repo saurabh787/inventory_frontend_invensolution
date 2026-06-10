@@ -48,6 +48,29 @@ function TableFilters({ config, filters, filterOptions, onChange, hiddenFilterKe
       )
     }
 
+    if (filter.type === 'select') {
+      return (
+        <TextField
+          select
+          key={filter.key}
+          label={filter.label}
+          value={filters[filter.key] ?? ''}
+          onChange={(event) => onChange(filter.key, event.target.value)}
+          variant="outlined"
+          size="small"
+          fullWidth
+          SelectProps={{ native: true }}
+          InputLabelProps={{ shrink: true }}
+        >
+          {filter.options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </TextField>
+      )
+    }
+
     return (
       <TextField
         key={filter.key}
